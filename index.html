@@ -24,5 +24,35 @@
       <button type="submit">Get Early Access</button>
     </form>
   </section>
+
+  <!-- A/B Test: headline-ab-test — 50/50 split, tracks email form submissions only -->
+  <script>
+    (function () {
+      var EXPERIMENT = 'headline-ab-test';
+      // Determine bucket: sticky per visitor via localStorage
+      var bucket = localStorage.getItem(EXPERIMENT);
+      if (!bucket) {
+        bucket = Math.random() < 0.5 ? 'control' : 'variant';
+        localStorage.setItem(EXPERIMENT, bucket);
+      }
+
+      if (bucket === 'variant') {
+        document.getElementById('headline').textContent =
+          'Go from 0 to 10K TikTok followers in 30 days without posting daily';
+        document.getElementById('subhead').textContent =
+          'The viral content system that runs on autopilot.';
+      }
+
+      // Track email capture form submissions only
+      document.getElementById('capture-form').addEventListener('submit', function () {
+        if (typeof navigator.sendBeacon === 'function') {
+          navigator.sendBeacon(
+            '/api/track',
+            JSON.stringify({ experiment: EXPERIMENT, bucket: bucket, event: 'email_capture' })
+          );
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
